@@ -1,0 +1,318 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fiado Seguro — prova de entrega e cobrança para quem vende no crediário</title>
+<meta name="description" content="Fiado Seguro: clientes, vendas fiado com parcelas, prova de entrega por código ou assinatura, comprovante com data/hora e lembrete pronto para WhatsApp.">
+<style>
+:root{--bg:#0b1220;--card:#121c30;--card2:#16233d;--txt:#eef3ff;--mut:#9fb0cc;--acc:#22c55e;--acc2:#38bdf8;--warn:#f59e0b;--bad:#ef4444;--line:#24345a;--r:16px}
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,-apple-system,Segoe UI,Roboto,Arial,sans-serif;background:var(--bg);color:var(--txt)}
+a{color:var(--acc2)}header{position:sticky;top:0;background:rgba(11,18,32,.92);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);z-index:5}
+.nav{max-width:1100px;margin:auto;display:flex;align-items:center;justify-content:space-between;padding:12px 16px;gap:12px}
+.logo{font-weight:800;font-size:20px}.logo span{color:var(--acc)}
+.btn{background:var(--acc);color:#04150a;border:0;border-radius:12px;padding:11px 16px;font-weight:800;cursor:pointer}
+.btn.sec{background:transparent;color:var(--txt);border:1px solid var(--line)}
+.btn.small{padding:8px 11px;font-size:14px}
+.wrap{max-width:1100px;margin:auto;padding:20px 16px 60px}
+.hero{padding:34px 0 10px}.hero h1{font-size:clamp(30px,6vw,54px);line-height:1.05;margin:8px 0}
+.hero p{color:var(--mut);font-size:18px;max-width:720px;line-height:1.5}
+.badge{display:inline-block;background:#12351f;color:#86efac;border:1px solid #1f5c36;padding:6px 10px;border-radius:999px;font-size:13px;font-weight:700}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin:18px 0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:18px}
+.card h3{margin:4px 0 8px}.mut{color:var(--mut);line-height:1.5}
+.kpi{font-size:30px;font-weight:900}.kpi small{font-size:14px;color:var(--mut);font-weight:600}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:22px 0 12px}
+.tab{background:var(--card);border:1px solid var(--line);color:var(--txt);padding:10px 14px;border-radius:999px;cursor:pointer;font-weight:700}
+.tab.on{background:var(--acc);color:#04150a;border-color:var(--acc)}
+section.panel{display:none}section.panel.on{display:block}
+label{display:block;font-size:13px;color:var(--mut);margin:10px 0 5px;font-weight:700}
+input,select,textarea{width:100%;background:#0d1628;color:var(--txt);border:1px solid var(--line);border-radius:11px;padding:11px;font:inherit}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:12px}@media(max-width:640px){.row{grid-template-columns:1fr}}
+.item{background:var(--card2);border:1px solid var(--line);border-radius:14px;padding:14px;margin:10px 0}
+.pill{display:inline-block;padding:3px 9px;border-radius:999px;font-size:12px;font-weight:800;background:#1e293b;color:#cbd5e1}
+.pill.ok{background:#12351f;color:#86efac}.pill.warn{background:#3a2a08;color:#fcd34d}.pill.bad{background:#3b1111;color:#fca5a5}
+.flex{display:flex;justify-content:space-between;gap:12px;align-items:flex-start;flex-wrap:wrap}
+canvas#sig{width:100%;height:170px;background:#fff;border-radius:12px;touch-action:none}
+pre{white-space:pre-wrap;background:#0d1628;border:1px solid var(--line);border-radius:12px;padding:14px;line-height:1.5}
+.demo{border:1px dashed var(--warn);color:#fcd34d;border-radius:12px;padding:10px 12px;font-size:14px}
+footer{border-top:1px solid var(--line);color:var(--mut);padding:24px 16px;text-align:center}
+details{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin:10px 0}
+summary{cursor:pointer;font-weight:800}
+</style>
+</head>
+<body>
+<header><div class="nav"><div class="logo">Fiado <span>Seguro</span></div>
+<div><button class="btn sec small" onclick="showTab('venda')">Como funciona</button>
+<button class="btn small" onclick="showTab('painel')">Testar o app</button></div></div></header>
+
+<main class="wrap">
+<div class="hero">
+<span class="badge">7 dias grátis para testar</span>
+<h1>Vendeu fiado? Entregue com prova e cobre sem constrangimento.</h1>
+<p>Para vendedores de crediário, motoboys e pequenos prestadores que trabalham pelo WhatsApp: clientes, parcelas, prova de entrega por código ou assinatura, comprovante com data e hora e lembrete educado pronto para enviar.</p>
+<button class="btn" onclick="showTab('painel')">Começar o teste grátis</button>
+<button class="btn sec" onclick="showTab('venda')">Ver como funciona</button>
+</div>
+
+<nav class="tabs" id="tabs">
+<button class="tab on" data-tab="venda">Página de venda</button>
+<button class="tab" data-tab="painel">Painel do dia</button>
+<button class="tab" data-tab="clientes">Clientes</button>
+<button class="tab" data-tab="vendas">Vendas e parcelas</button>
+<button class="tab" data-tab="entrega">Prova de entrega</button>
+<button class="tab" data-tab="relatorio">Relatório</button>
+</nav>
+
+<section class="panel on" id="tab-venda">
+<div class="grid">
+<div class="card"><h3>1. Cadastre a venda</h3><p class="mut">Cliente, produto, valor e parcelas. O app monta o carnê digital automaticamente.</p></div>
+<div class="card"><h3>2. Prove a entrega</h3><p class="mut">O cliente confirma por código ou assina na tela. Sai comprovante com data e hora.</p></div>
+<div class="card"><h3>3. Cobre com educação</h3><p class="mut">Lembrete pronto para copiar ou abrir no WhatsApp. Quem envia é você — nada é disparado sozinho.</p></div>
+</div>
+<div class="grid">
+<div class="card"><h3>Sem caderno, sem esquecimento</h3><p class="mut">Quem deve, quanto vence hoje e quem atrasou, numa tela só.</p></div>
+<div class="card"><h3>Cliente bom pagador ganha selo</h3><p class="mut">Score simples por pontualidade para decidir o próximo fiado com segurança.</p></div>
+<div class="card"><h3>Prova quando precisar</h3><p class="mut">Comprovante de entrega guardado para resolver qualquer dúvida.</p></div>
+</div>
+<h2>Planos</h2>
+<div class="grid">
+<div class="card"><h3>Teste</h3><div class="kpi">7 dias <small>grátis</small></div><p class="mut">Sem cartão. Teste clientes, vendas, entrega e cobrança.</p></div>
+<div class="card"><h3>Mensal</h3><div class="kpi">R$ 19,90<small>/mês</small></div><p class="mut">Para quem vende fiado toda semana.</p></div>
+<div class="card"><h3>Anual</h3><div class="kpi">R$ 149,90<small>/ano</small></div><p class="mut">Economia para o ano todo de operação.</p></div>
+</div>
+<p class="mut">Valores de referência do protótipo. A ativação do plano pago é confirmada após a confirmação do pagamento — sem promessa de ativação automática nesta demonstração.</p>
+<h2>Perguntas frequentes</h2>
+<details><summary>O app manda cobrança sozinho?</summary><p class="mut">Não. Ele prepara a mensagem; você copia ou abre no WhatsApp e envia.</p></details>
+<details><summary>Preciso de cartão para testar?</summary><p class="mut">Não. O teste de 7 dias é sem cartão.</p></details>
+<details><summary>Os dados ficam onde?</summary><p class="mut">Neste protótipo, os dados ficam salvos no navegador do aparelho (localStorage).</p></details>
+</section>
+
+<section class="panel" id="tab-painel">
+<p class="demo">Demonstração: os dados abaixo são fictícios e editáveis. Apague ou altere à vontade.</p>
+<div class="grid" id="kpis"></div>
+<h2>Vencendo hoje e atrasados</h2><div id="dueList"></div>
+</section>
+
+<section class="panel" id="tab-clientes">
+<div class="card"><h3>Novo cliente</h3>
+<div class="row"><div><label>Nome</label><input id="cName" placeholder="Nome do cliente"></div>
+<div><label>WhatsApp (com DDD)</label><input id="cPhone" placeholder="92999999999" inputmode="numeric"></div></div>
+<p><button class="btn" onclick="addClient()">Cadastrar cliente</button></p></div>
+<div id="clientList"></div>
+</section>
+
+<section class="panel" id="tab-vendas">
+<div class="card"><h3>Nova venda fiado</h3>
+<label>Cliente</label><select id="sClient"></select>
+<div class="row"><div><label>Produto/serviço</label><input id="sProduct" placeholder="Ex.: Perfume importado"></div>
+<div><label>Valor total (R$)</label><input id="sValue" type="number" min="0" step="0.01" placeholder="300"></div></div>
+<div class="row"><div><label>Parcelas</label><input id="sParts" type="number" min="1" max="24" value="3"></div>
+<div><label>Primeiro vencimento</label><input id="sDate" type="date"></div></div>
+<p><button class="btn" onclick="addSale()">Criar venda</button></p></div>
+<div id="saleList"></div>
+</section>
+
+<section class="panel" id="tab-entrega">
+<div class="card"><h3>Registrar entrega</h3>
+<label>Venda</label><select id="dSale"></select>
+<label>Confirmação</label>
+<select id="dMethod" onchange="toggleSig()"><option value="codigo">Código de confirmação</option><option value="assinatura">Assinatura na tela</option></select>
+<div id="codeBox"><p class="mut">Mostre o código ao cliente e peça para ele confirmar. Código desta entrega:</p>
+<div class="kpi" id="dCode">----</div><button class="btn sec small" onclick="newCode()">Gerar outro código</button></div>
+<div id="sigBox" style="display:none"><label>Assinatura do cliente</label><canvas id="sig" width="700" height="340"></canvas>
+<p><button class="btn sec small" onclick="clearSig()">Limpar assinatura</button></p></div>
+<p><button class="btn" onclick="confirmDelivery()">Confirmar entrega e gerar comprovante</button></p>
+<div id="receipt"></div></div>
+</section>
+
+<section class="panel" id="tab-relatorio">
+<div class="card"><h3>Quem deve quanto</h3><pre id="report"></pre>
+<button class="btn" onclick="copyText(document.getElementById('report').textContent)">Copiar relatório</button>
+<button class="btn sec" onclick="resetDemo()">Restaurar dados de demonstração</button></div>
+</section>
+</main>
+<footer>Fiado Seguro — protótipo demonstrativo. Dados salvos apenas neste navegador.</footer>
+
+<script>
+"use strict";
+const KEY="fiadoSeguroV1";
+const today=()=>new Date().toISOString().slice(0,10);
+const fmt=v=>Number(v||0).toLocaleString("pt-BR",{style:"currency",currency:"BRL"});
+const fmtDate=d=>d?new Date(d+"T12:00:00").toLocaleDateString("pt-BR"):"-";
+const uid=()=>Math.random().toString(36).slice(2,9);
+let deliveryCode="";
+
+function demo(){
+ const t=new Date(); const iso=o=>{const d=new Date(t);d.setDate(d.getDate()+o);return d.toISOString().slice(0,10)};
+ return {
+  clients:[
+   {id:"c1",name:"Maria Silva (demonstração)",phone:"92999990001"},
+   {id:"c2",name:"João Pereira (demonstração)",phone:"92999990002"},
+   {id:"c3",name:"Ana Costa (demonstração)",phone:"92999990003"}],
+  sales:[
+   {id:"s1",clientId:"c1",product:"Perfume importado",value:300,created:iso(-20),delivered:true,receipt:"Entrega confirmada por código em "+fmtDate(iso(-20))},
+   {id:"s2",clientId:"c2",product:"Tênis",value:450,created:iso(-10),delivered:true,receipt:"Entrega confirmada por assinatura em "+fmtDate(iso(-10))},
+   {id:"s3",clientId:"c3",product:"Kit de cosméticos",value:180,created:iso(-2),delivered:false,receipt:""}],
+  installments:[
+   {id:"i1",saleId:"s1",n:1,value:100,due:iso(-5),paid:true,paidAt:iso(-5)},
+   {id:"i2",saleId:"s1",n:2,value:100,due:iso(0),paid:false},
+   {id:"i3",saleId:"s1",n:3,value:100,due:iso(25),paid:false},
+   {id:"i4",saleId:"s2",n:1,value:150,due:iso(-3),paid:false},
+   {id:"i5",saleId:"s2",n:2,value:150,due:iso(27),paid:false},
+   {id:"i6",saleId:"s2",n:3,value:150,due:iso(57),paid:false},
+   {id:"i7",saleId:"s3",n:1,value:90,due:iso(5),paid:false},
+   {id:"i8",saleId:"s3",n:2,value:90,due:iso(35),paid:false}]
+ };
+}
+let db;
+try{db=JSON.parse(localStorage.getItem(KEY))||demo()}catch(e){db=demo()}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function clientName(id){const c=db.clients.find(x=>x.id===id);return c?c.name:"Cliente removido"}
+function clientPhone(id){const c=db.clients.find(x=>x.id===id);return c?c.phone:""}
+function saleOf(id){return db.sales.find(x=>x.id===id)}
+function score(clientId){
+ const inst=db.installments.filter(i=>{const s=saleOf(i.saleId);return s&&s.clientId===clientId});
+ if(!inst.length)return{label:"Novo cliente",cls:"",points:"—"};
+ const paid=inst.filter(i=>i.paid).length;
+ const late=inst.filter(i=>!i.paid&&i.due<today()).length;
+ let p=70+paid*8-late*20; p=Math.max(0,Math.min(100,p));
+ if(late>0)return{label:"Atrasado",cls:"bad",points:p};
+ if(p>=85)return{label:"Bom pagador ⭐",cls:"ok",points:p};
+ return{label:"Em dia",cls:"warn",points:p};
+}
+function esc(s){return String(s||"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]))}
+
+function showTab(name){
+ document.querySelectorAll(".tab").forEach(b=>b.classList.toggle("on",b.dataset.tab===name));
+ document.querySelectorAll(".panel").forEach(p=>p.classList.toggle("on",p.id==="tab-"+name));
+ window.scrollTo({top:0,behavior:"smooth"});
+}
+document.querySelectorAll(".tab").forEach(b=>b.onclick=()=>showTab(b.dataset.tab));
+
+function reminder(inst){
+ const s=saleOf(inst.saleId); if(!s)return"";
+ const first=clientName(s.clientId).split(" ")[0];
+ const when=inst.due<today()?"venceu em "+fmtDate(inst.due):"vence hoje ("+fmtDate(inst.due)+")";
+ return "Olá, "+first+"! Tudo bem? Passando só para lembrar da parcela "+inst.n+" de "+s.product+", no valor de "+fmt(inst.value)+", que "+when+". Se já pagou, desconsidere. Obrigado pela confiança! 🙏";
+}
+function copyText(t){
+ if(navigator.clipboard&&navigator.clipboard.writeText){navigator.clipboard.writeText(t).then(()=>alert("Copiado!"),()=>prompt("Copie o texto:",t))}
+ else prompt("Copie o texto:",t);
+}
+function waLink(inst){
+ const s=saleOf(inst.saleId); const phone=(clientPhone(s?s.clientId:"")||"").replace(/\D/g,"");
+ return "https://wa.me/"+(phone.startsWith("55")?phone:"55"+phone)+"?text="+encodeURIComponent(reminder(inst));
+}
+
+function render(){
+ const open=db.installments.filter(i=>!i.paid);
+ const dueToday=open.filter(i=>i.due===today());
+ const late=open.filter(i=>i.due<today());
+ const good=db.clients.filter(c=>score(c.id).label.indexOf("Bom pagador")===0).length;
+ document.getElementById("kpis").innerHTML=
+  '<div class="card"><div class="mut">A receber hoje</div><div class="kpi">'+fmt(dueToday.reduce((a,i)=>a+i.value,0))+'</div><div class="mut">'+dueToday.length+' parcela(s)</div></div>'+
+  '<div class="card"><div class="mut">Atrasado</div><div class="kpi">'+fmt(late.reduce((a,i)=>a+i.value,0))+'</div><div class="mut">'+late.length+' parcela(s) em atraso</div></div>'+
+  '<div class="card"><div class="mut">Bons pagadores</div><div class="kpi">'+good+'</div><div class="mut">de '+db.clients.length+' cliente(s)</div></div>'+
+  '<div class="card"><div class="mut">Total a receber</div><div class="kpi">'+fmt(open.reduce((a,i)=>a+i.value,0))+'</div><div class="mut">'+open.length+' parcela(s) abertas</div></div>';
+ const due=[...late,...dueToday].sort((a,b)=>a.due.localeCompare(b.due));
+ document.getElementById("dueList").innerHTML=due.length?due.map(i=>instHtml(i)).join(""):'<p class="mut">Nada vencendo hoje nem atrasado. 🎉</p>';
+
+ document.getElementById("clientList").innerHTML=db.clients.map(c=>{
+  const sc=score(c.id);
+  const owed=db.installments.filter(i=>!i.paid&&saleOf(i.saleId)&&saleOf(i.saleId).clientId===c.id).reduce((a,i)=>a+i.value,0);
+  return '<div class="item"><div class="flex"><div><strong>'+esc(c.name)+'</strong><div class="mut">'+esc(c.phone||"sem WhatsApp")+' · deve '+fmt(owed)+'</div></div>'+
+   '<span class="pill '+sc.cls+'">'+sc.label+' · score '+sc.points+'</span></div></div>';
+ }).join("")||'<p class="mut">Nenhum cliente ainda.</p>';
+
+ const opts=db.clients.map(c=>'<option value="'+c.id+'">'+esc(c.name)+'</option>').join("");
+ document.getElementById("sClient").innerHTML=opts||'<option value="">Cadastre um cliente primeiro</option>';
+ document.getElementById("dSale").innerHTML=db.sales.map(s=>'<option value="'+s.id+'">'+esc(clientName(s.clientId))+' — '+esc(s.product)+' ('+fmt(s.value)+')'+(s.delivered?" ✓ entregue":"")+'</option>').join("")||'<option value="">Nenhuma venda</option>';
+
+ document.getElementById("saleList").innerHTML=db.sales.slice().reverse().map(s=>{
+  const inst=db.installments.filter(i=>i.saleId===s.id).sort((a,b)=>a.n-b.n);
+  return '<div class="item"><div class="flex"><div><strong>'+esc(s.product)+'</strong><div class="mut">'+esc(clientName(s.clientId))+' · '+fmt(s.value)+' · venda em '+fmtDate(s.created)+'</div>'+
+   (s.receipt?'<div class="mut">🧾 '+esc(s.receipt)+'</div>':'<div class="mut">Entrega ainda não confirmada</div>')+'</div>'+
+   '<span class="pill '+(s.delivered?"ok":"warn")+'">'+(s.delivered?"Entregue":"Aguardando entrega")+'</span></div>'+
+   inst.map(i=>instHtml(i)).join("")+'</div>';
+ }).join("")||'<p class="mut">Nenhuma venda ainda.</p>';
+
+ let lines=["FIADO SEGURO — quem deve quanto ("+new Date().toLocaleDateString("pt-BR")+")",""];
+ db.clients.forEach(c=>{
+  const inst=db.installments.filter(i=>!i.paid&&saleOf(i.saleId)&&saleOf(i.saleId).clientId===c.id);
+  const total=inst.reduce((a,i)=>a+i.value,0);
+  lines.push(c.name+": "+fmt(total)+" em "+inst.length+" parcela(s) — "+score(c.id).label);
+ });
+ lines.push("","Total a receber: "+fmt(open.reduce((a,i)=>a+i.value,0)));
+ lines.push("Atrasado: "+fmt(late.reduce((a,i)=>a+i.value,0)));
+ document.getElementById("report").textContent=lines.join("\n");
+}
+function instHtml(i){
+ const s=saleOf(i.saleId);
+ const st=i.paid?'<span class="pill ok">Paga ✓</span>':(i.due<today()?'<span class="pill bad">Atrasada</span>':(i.due===today()?'<span class="pill warn">Vence hoje</span>':'<span class="pill">Aberta</span>'));
+ return '<div class="item"><div class="flex"><div><strong>Parcela '+i.n+' — '+fmt(i.value)+'</strong>'+
+  '<div class="mut">'+esc(s?clientName(s.clientId):"")+' · '+esc(s?s.product:"")+' · vence '+fmtDate(i.due)+(i.paid&&i.paidAt?" · paga em "+fmtDate(i.paidAt):"")+'</div></div>'+st+'</div>'+
+  (i.paid?"":'<p><button class="btn small" onclick="payInst(\''+i.id+'\')">Dar baixa</button> '+
+   '<button class="btn sec small" onclick="copyReminder(\''+i.id+'\')">Copiar lembrete</button> '+
+   '<a class="btn sec small" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener" href="'+waLink(i)+'">Abrir no WhatsApp</a></p>')+'</div>';
+}
+function copyReminder(id){const i=db.installments.find(x=>x.id===id);if(i)copyText(reminder(i))}
+function payInst(id){const i=db.installments.find(x=>x.id===id);if(!i)return;i.paid=true;i.paidAt=today();save();alert("Baixa registrada. Parcela paga ✓")}
+function addClient(){
+ const name=document.getElementById("cName").value.trim();
+ const phone=document.getElementById("cPhone").value.replace(/\D/g,"");
+ if(!name)return alert("Informe o nome do cliente.");
+ db.clients.push({id:uid(),name:name,phone:phone});
+ document.getElementById("cName").value="";document.getElementById("cPhone").value="";
+ save();alert("Cliente cadastrado ✓");
+}
+function addSale(){
+ const clientId=document.getElementById("sClient").value;
+ const product=document.getElementById("sProduct").value.trim();
+ const value=parseFloat(document.getElementById("sValue").value);
+ const parts=Math.max(1,Math.min(24,parseInt(document.getElementById("sParts").value||"1",10)));
+ const first=document.getElementById("sDate").value||today();
+ if(!clientId)return alert("Cadastre um cliente primeiro.");
+ if(!product||!(value>0))return alert("Informe produto e valor.");
+ const sale={id:uid(),clientId:clientId,product:product,value:value,created:today(),delivered:false,receipt:""};
+ db.sales.push(sale);
+ const base=Math.floor((value/parts)*100)/100;
+ for(let n=1;n<=parts;n++){
+  const d=new Date(first+"T12:00:00");d.setMonth(d.getMonth()+(n-1));
+  db.installments.push({id:uid(),saleId:sale.id,n:n,value:n===parts?Math.round((value-base*(parts-1))*100)/100:base,due:d.toISOString().slice(0,10),paid:false});
+ }
+ save();alert("Venda criada com "+parts+" parcela(s) ✓");showTab("entrega");
+}
+function newCode(){deliveryCode=String(Math.floor(1000+Math.random()*9000));document.getElementById("dCode").textContent=deliveryCode}
+function toggleSig(){
+ const m=document.getElementById("dMethod").value;
+ document.getElementById("codeBox").style.display=m==="codigo"?"block":"none";
+ document.getElementById("sigBox").style.display=m==="assinatura"?"block":"none";
+}
+function clearSig(){const c=document.getElementById("sig");c.getContext("2d").clearRect(0,0,c.width,c.height)}
+(function(){
+ const c=document.getElementById("sig");const ctx=c.getContext("2d");let drawing=false;
+ ctx.lineWidth=4;ctx.lineCap="round";ctx.strokeStyle="#111";
+ function pos(e){const r=c.getBoundingClientRect();const t=e.touches?e.touches[0]:e;return{x:(t.clientX-r.left)*c.width/r.width,y:(t.clientY-r.top)*c.height/r.height}}
+ c.addEventListener("pointerdown",e=>{drawing=true;const p=pos(e);ctx.beginPath();ctx.moveTo(p.x,p.y)});
+ c.addEventListener("pointermove",e=>{if(!drawing)return;const p=pos(e);ctx.lineTo(p.x,p.y);ctx.stroke()});
+ ["pointerup","pointerleave","pointercancel"].forEach(ev=>c.addEventListener(ev,()=>drawing=false));
+})();
+function confirmDelivery(){
+ const sale=saleOf(document.getElementById("dSale").value);
+ if(!sale)return alert("Crie uma venda primeiro.");
+ const method=document.getElementById("dMethod").value;
+ const now=new Date();
+ const when=now.toLocaleDateString("pt-BR")+" às "+now.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"});
+ sale.delivered=true;
+ sale.receipt="Comprovante de entrega — "+clientName(sale.clientId)+" recebeu "+sale.product+" ("+fmt(sale.value)+") em "+when+", confirmação por "+(method==="codigo"?"código "+deliveryCode:"assinatura na tela")+".";
+ save();
+ document.getElementById("receipt").innerHTML='<pre>'+esc(sale.receipt)+'</pre><button class="btn sec small" onclick="copyText('+JSON.stringify(sale.receipt).replace(/"/g,"&quot;")+')">Copiar comprovante</button>';
+ newCode();
+}
+function resetDemo(){if(confirm("Restaurar os dados de demonstração? Isso apaga as alterações deste navegador.")){db=demo();save();alert("Demonstração restaurada.")}}
+document.getElementById("sDate").value=today();
+newCode();render();
+</script>
+</body>
+</html>
